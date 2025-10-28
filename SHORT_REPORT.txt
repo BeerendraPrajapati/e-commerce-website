@@ -1,0 +1,15 @@
+Short Report - Rendering Rationale
+
+Rationale:
+- Home page uses SSG because product browsing is frequent and doesn't require per-request freshness. Static pages deliver great performance.
+- Product detail uses ISR with 60s revalidate to handle price/inventory changes while keeping fast CDN-like performance.
+- Dashboard uses SSR (force-dynamic) so admins always see up-to-date inventory metrics.
+- Admin panel uses CSR so forms and optimistic UI can run in the browser and call API routes.
+- Recommendations page demonstrates Server Components: data fetched on server, light client interactivity for user actions.
+
+Data flow:
+- Frontend pages call API routes (`/api/products*`) or import server helpers from `lib/db.ts` depending on rendering method. API routes read/write `data/products.json` on the server.
+
+Challenges:
+- File-based DB means limited concurrency: in a real-world scenario, use MongoDB to avoid race conditions and persist across deployments.
+- ISR & static-generation require careful revalidation — we used `revalidate = 60` for product pages.
